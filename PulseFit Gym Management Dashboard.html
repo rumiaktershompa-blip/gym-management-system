@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseFit - Gym Management System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Smooth view transitions */
+        .view-section {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="mobile-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static lg:inset-0">
+            <!-- Brand Header -->
+            <div class="flex items-center justify-between h-16 px-6 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight">Pulse<span class="text-emerald-400">Fit</span></span>
+                        <span class="block text-[10px] uppercase tracking-widest text-slate-400 -mt-1">Gym Manager</span>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+                <button onclick="switchView('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-emerald-500 text-white shadow-sm shadow-emerald-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+                    </svg>
+                    Dashboard
+                </button>
+                <button onclick="switchView('members')" data-nav="members" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+                    </svg>
+                    Members
+                </button>
+                <button onclick="switchView('plans')" data-nav="plans" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
+                    </svg>
+                    Plans & Pricing
+                </button>
+                <button onclick="switchView('checkin')" data-nav="checkin" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Check-in
+                </button>
+                <button onclick="switchView('classes')" data-nav="classes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                    </svg>
+                    Classes & Schedule
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer / Reset Data -->
+            <div class="p-4 border-t border-slate-800 space-y-3">
+                <div class="flex items-center gap-3 px-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-xs font-bold">AD</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium truncate">Alex Admin</p>
+                        <p class="text-xs text-slate-400 truncate">Club Manager</p>
+                    </div>
+                </div>
+                <button onclick="openResetModal()" class="w-full text-xs text-slate-400 hover:text-rose-400 py-1.5 px-2 rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                    </svg>
+                    Reset Demo Data
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <!-- Top Navigation Header -->
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Dashboard</h1>
+                        <p id="current-date" class="text-xs text-slate-500 hidden sm:block"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="openCheckinQuick()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                        </svg>
+                        Quick Check-in
+                    </button>
+                    <button onclick="openMemberModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm shadow-emerald-600/20 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                        </svg>
+                        <span>Add Member</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Content Container -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="view-section space-y-6">
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500">Total Members</span>
+                                <span class="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <p id="stat-total-members" class="text-3xl font-bold text-slate-900 mt-3">0</p>
+                            <p class="text-xs text-emerald-600 font-medium mt-1">+12% from last month</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500">Active Subscriptions</span>
+                                <span class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <p id="stat-active-subs" class="text-3xl font-bold text-slate-900 mt-3">0</p>
+                            <p id="stat-active-rate" class="text-xs text-slate-500 font-medium mt-1">0% active rate</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500">Today's Check-ins</span>
+                                <span class="p-2.5 rounded-xl bg-amber-50 text-amber-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <p id="stat-checkins-today" class="text-3xl font-bold text-slate-900 mt-3">0</p>
+                            <p class="text-xs text-amber-600 font-medium mt-1">Live attendance tracking</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500">Monthly Revenue</span>
+                                <span class="p-2.5 rounded-xl bg-violet-50 text-violet-600">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <p id="stat-monthly-revenue" class="text-3xl font-bold text-slate-900 mt-3">$0</p>
+                            <p class="text-xs text-emerald-600 font-medium mt-1">Est. recurring monthly</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action Bar -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg">
+                        <div>
+                            <h2 class="font-bold text-lg">Quick Actions</h2>
+                            <p class="text-slate-400 text-sm">Jump straight into daily gym operations.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="openMemberModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-emerald-500 hover:bg-emerald-600 text-white transition-colors">+ New Member</button>
+                            <button onclick="switchView('checkin')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-colors">Check-in Member</button>
+                            <button onclick="openPlanModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-colors">+ New Plan</button>
+                            <button onclick="switchView('classes')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-colors">View Schedule</button>
+                        </div>
+                    </div>
+
+                    <!-- Two Column Lower Dashboard -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Recent Activity Feed -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="font-bold text-slate-900 text-base">Recent Activity</h2>
+                                <span class="text-xs font-medium text-slate-400">Latest updates</span>
+                            </div>
+                            <div id="activity-feed" class="space-y-4">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Membership Distribution -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+                            <h2 class="font-bold text-slate-900 text-base mb-4">Plan Breakdown</h2>
+                            <div id="plan-breakdown" class="space-y-4">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. MEMBERS VIEW -->
+                <section id="view-members" class="view-section hidden space-y-5">
+                    <!-- Search & Filter Bar -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                        <div class="relative flex-1 max-w-md">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                            </svg>
+                            <input id="member-search" oninput="renderMembersTable()" type="text" placeholder="Search members by name, email or plan..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="member-status-filter" onchange="renderMembersTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                <option value="All">All Statuses</option>
+                                <option value="Active">Active</option>
+                                <option value="Expired">Expired</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                            <button onclick="openMemberModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors">
+                                + Add Member
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Members Table Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 font-semibold">
+                                        <th class="px-5 py-3.5">Member</th>
+                                        <th class="px-5 py-3.5">Plan</th>
+                                        <th class="px-5 py-3.5">Status</th>
+                                        <th class="px-5 py-3.5">Join Date</th>
+                                        <th class="px-5 py-3.5">Expiry Date</th>
+                                        <th class="px-5 py-3.5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="members-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. PLANS & PRICING VIEW -->
+                <section id="view-plans" class="view-section hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Membership Tiers</h2>
+                            <p class="text-sm text-slate-500">Manage pricing plans and included gym perks.</p>
+                        </div>
+                        <button onclick="openPlanModal()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shadow-sm transition-colors">
+                            + Add New Plan
+                        </button>
+                    </div>
+                    <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Populated via JS -->
+                    </div>
+                </section>
+
+                <!-- 4. CHECK-IN / ATTENDANCE VIEW -->
+                <section id="view-checkin" class="view-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                        <!-- Check-in Desk -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900">Front Desk Check-in</h2>
+                                <p class="text-sm text-slate-500">Search or select a member to record attendance for today.</p>
+                            </div>
+                            <div class="relative">
+                                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                                </svg>
+                                <input id="checkin-search" oninput="renderCheckinCandidates()" type="text" placeholder="Type member name..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                            </div>
+                            <div id="checkin-candidates" class="space-y-2 max-h-96 overflow-y-auto pr-1">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Live Attendance Feed -->
+                        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h2 class="text-lg font-bold text-slate-900">Today's Check-ins</h2>
+                                    <p class="text-xs text-slate-500">Live log with exact timestamps</p>
+                                </div>
+                                <span id="checkin-count-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0 today</span>
+                            </div>
+                            <div id="checkin-log" class="divide-y divide-slate-100">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. CLASSES / SCHEDULE VIEW -->
+                <section id="view-classes" class="view-section hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Weekly Class Schedule</h2>
+                            <p class="text-sm text-slate-500">Group fitness sessions, trainers, and room capacity.</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">Yoga</span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">HIIT</span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">Strength</span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">Cardio</span>
+                        </div>
+                    </div>
+
+                    <div id="classes-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                        <!-- Populated via JS -->
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: Add / Edit Member -->
+    <div id="member-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                <h3 id="member-modal-title" class="text-lg font-bold text-slate-900">Add New Member</h3>
+                <button onclick="closeMemberModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="member-form" onsubmit="saveMember(event)" class="p-6 space-y-4">
+                <input type="hidden" id="member-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                    <input type="text" id="member-name" required placeholder="e.g., Jordan Lee" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                    <input type="email" id="member-email" required placeholder="jordan@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Membership Plan</label>
+                        <select id="member-plan" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                        <select id="member-status" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                            <option value="Active">Active</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Expired">Expired</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Join Date</label>
+                        <input type="date" id="member-join" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Expiry Date</label>
+                        <input type="date" id="member-expiry" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeMemberModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">Save Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Add / Edit Plan -->
+    <div id="plan-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                <h3 id="plan-modal-title" class="text-lg font-bold text-slate-900">Add Membership Plan</h3>
+                <button onclick="closePlanModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="plan-form" onsubmit="savePlan(event)" class="p-6 space-y-4">
+                <input type="hidden" id="plan-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Plan Name</label>
+                    <input type="text" id="plan-name" required placeholder="e.g., VIP Annual" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Price ($)</label>
+                        <input type="number" id="plan-price" required min="1" step="0.01" placeholder="49" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Billing Cycle</label>
+                        <select id="plan-cycle" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                            <option value="month">Monthly</option>
+                            <option value="quarter">Quarterly</option>
+                            <option value="year">Annual</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Features (one per line)</label>
+                    <textarea id="plan-features" rows="4" required placeholder="24/7 Gym Access&#10;Locker Room & Sauna&#10;2 Group Classes / week" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"></textarea>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="plan-popular" class="rounded text-emerald-600 focus:ring-emerald-500">
+                    <label for="plan-popular" class="text-sm text-slate-700">Highlight as "Most Popular"</label>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closePlanModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">Save Plan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Reset Confirmation -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Reset Demo Data?</h3>
+                <p class="text-sm text-slate-500 mt-1">This will restore the default sample members, plans, and check-ins.</p>
+            </div>
+            <div class="flex justify-center gap-3 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+                <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">Yes, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           STATE & DEFAULT SAMPLE DATA (Persisted in localStorage)
+           ========================================================= */
+        const STORAGE_KEY = 'pulsefit_gym_data_v1';
+
+        const todayISO = () => new Date().toISOString().split('T')[0];
+
+        const defaultData = {
+            plans: [
+                {
+                    id: 'plan_basic',
+                    name: 'Basic Monthly',
+                    price: 39,
+                    cycle: 'month',
+                    popular: false,
+                    features: ['Full gym floor access', 'Locker room & showers', 'Free fitness assessment', 'Open 6 AM – 10 PM']
+                },
+                {
+                    id: 'plan_standard',
+                    name: 'Standard Quarterly',
+                    price: 99,
+                    cycle: 'quarter',
+                    popular: true,
+                    features: ['24/7 gym access', 'Unlimited group classes', 'Sauna & recovery zone', '1 guest pass per month']
+                },
+                {
+                    id: 'plan_premium',
+                    name: 'Premium Annual',
+                    price: 399,
+                    cycle: 'year',
+                    popular: false,
+                    features: ['24/7 VIP all-access', 'Unlimited classes & workshops', '2 personal training sessions', 'Towel service & nutrition plan']
+                }
+            ],
+            members: [
+                { id: 'm1', name: 'Sarah Jenkins', email: 'sarah.j@example.com', planId: 'plan_premium', status: 'Active', joinDate: '2026-01-15', expiryDate: '2027-01-15' },
+                { id: 'm2', name: 'Marcus Chen', email: 'marcus.c@example.com', planId: 'plan_standard', status: 'Active', joinDate: '2026-10-05', expiryDate: '2027-01-05' },
+                { id: 'm3', name: 'Elena Rodriguez', email: 'elena.r@example.com', planId: 'plan_basic', status: 'Active', joinDate: '2026-12-01', expiryDate: '2027-01-01' },
+                { id: 'm4', name: 'David Kim', email: 'david.k@example.com', planId: 'plan_basic', status: 'Expired', joinDate: '2026-09-10', expiryDate: '2026-11-10' },
+                { id: 'm5', name: 'Amina Rahman', email: 'amina.r@example.com', planId: 'plan_standard', status: 'Active', joinDate: '2026-11-12', expiryDate: '2027-02-12' },
+                { id: 'm6', name: 'Liam O’Connor', email: 'liam.o@example.com', planId: 'plan_basic', status: 'Pending', joinDate: '2026-12-20', expiryDate: '2027-01-20' }
+            ],
+            checkins: [
+                { id: 'c1', memberId: 'm1', memberName: 'Sarah Jenkins', time: '07:45 AM', date: todayISO() },
+                { id: 'c2', memberId: 'm2', memberName: 'Marcus Chen', time: '09:12 AM', date: todayISO() },
+                { id: 'c3', memberId: 'm5', memberName: 'Amina Rahman', time: '11:30 AM', date: todayISO() }
+            ],
+            activities: [
+                { id: 'a1', text: 'Amina Rahman checked in for morning session', time: '11:30 AM', type: 'checkin' },
+                { id: 'a2', text: 'Liam O’Connor registered (Pending payment)', time: 'Yesterday', type: 'member' },
+                { id: 'a3', text: 'Marcus Chen checked in', time: '09:12 AM', type: 'checkin' },
+                { id: 'a4', text: 'Sarah Jenkins renewed Premium Annual plan', time: '2 days ago', type: 'plan' }
+            ],
+            classes: [
+                { id: 'cl1', name: 'Sunrise Flow Yoga', type: 'Yoga', day: 'Monday', time: '07:00 AM – 08:00 AM', trainer: 'Maya Patel', enrolled: 16, capacity: 20, room: 'Studio A' },
+                { id: 'cl2', name: 'HIIT Burn Express', type: 'HIIT', day: 'Tuesday', time: '06:00 PM – 06:45 PM', trainer: 'Coach Tyson', enrolled: 18, capacity: 20, room: 'Turf Zone' },
+                { id: 'cl3', name: 'Strength & Hypertrophy', type: 'Strength', day: 'Wednesday', time: '05:30 PM – 06:30 PM', trainer: 'Derek Vance', enrolled: 12, capacity: 15, room: 'Iron Room' },
+                { id: 'cl4', name: 'Cardio Spin Sprint', type: 'Cardio', day: 'Thursday', time: '06:30 PM – 07:15 PM', trainer: 'Chloe Brooks', enrolled: 22, capacity: 24, room: 'Cycle Lab' },
+                { id: 'cl5', name: 'Power Kettlebell HIIT', type: 'HIIT', day: 'Friday', time: '07:30 AM – 08:15 AM', trainer: 'Coach Tyson', enrolled: 14, capacity: 18, room: 'Turf Zone' },
+                { id: 'cl6', name: 'Weekend Mobility Yoga', type: 'Yoga', day: 'Saturday', time: '09:30 AM – 10:30 AM', trainer: 'Maya Patel', enrolled: 19, capacity: 20, room: 'Studio A' }
+            ]
+        };
+
+        let state = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {
+                console.error('Failed to read localStorage:', e);
+            }
+            return JSON.parse(JSON.stringify(defaultData));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save localStorage:', e);
+            }
+        }
+
+        /* =========================================================
+           UTILITIES
+           ========================================================= */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = type === 'success'
+                ? 'bg-slate-900 text-white border-emerald-500'
+                : 'bg-rose-600 text-white border-rose-400';
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border-l-4 text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function getPlanById(id) {
+            return state.plans.find(p => p.id === id) || { name: 'Custom', price: 0, cycle: 'month' };
+        }
+
+        function monthlyPriceOfPlan(plan) {
+            if (!plan) return 0;
+            if (plan.cycle === 'quarter') return plan.price / 3;
+            if (plan.cycle === 'year') return plan.price / 12;
+            return plan.price;
+        }
+
+        function formatStatusBadge(status) {
+            if (status === 'Active') return 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20';
+            if (status === 'Expired') return 'bg-rose-50 text-rose-700 ring-1 ring-rose-600/20';
+            return 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/20';
+        }
+
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+        }
+
+        function logActivity(text, type = 'info') {
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            state.activities.unshift({ id: 'a_' + Date.now(), text, time: now, type });
+            if (state.activities.length > 8) state.activities.pop();
+        }
+
+        /* =========================================================
+           NAVIGATION & LAYOUT
+           ========================================================= */
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            const titles = {
+                dashboard: 'Dashboard',
+                members: 'Members Directory',
+                plans: 'Plans & Pricing',
+                checkin: 'Check-in & Attendance',
+                classes: 'Classes & Schedule'
+            };
+            document.getElementById('page-title').textContent = titles[viewName] || 'Dashboard';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === viewName) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-emerald-500 text-white shadow-sm shadow-emerald-500/20';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all';
+                }
+            });
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+
+            renderAll();
+        }
+
+        function openCheckinQuick() {
+            switchView('checkin');
+            setTimeout(() => document.getElementById('checkin-search').focus(), 100);
+        }
+
+        /* =========================================================
+           RENDERING FUNCTIONS
+           ========================================================= */
+        function renderAll() {
+            renderDashboard();
+            renderMembersTable();
+            renderPlans();
+            renderCheckinView();
+            renderClasses();
+        }
+
+        function renderDashboard() {
+            const total = state.members.length;
+            const activeMembers = state.members.filter(m => m.status === 'Active');
+            const activeCount = activeMembers.length;
+            const todayCheckins = state.checkins.filter(c => c.date === todayISO()).length;
+            const monthlyRevenue = activeMembers.reduce((sum, m) => sum + monthlyPriceOfPlan(getPlanById(m.planId)), 0);
+
+            document.getElementById('stat-total-members').textContent = total;
+            document.getElementById('stat-active-subs').textContent = activeCount;
+            document.getElementById('stat-active-rate').textContent = total ? `${Math.round((activeCount / total) * 100)}% active rate` : '0% active rate';
+            document.getElementById('stat-checkins-today').textContent = todayCheckins;
+            document.getElementById('stat-monthly-revenue').textContent = `$${Math.round(monthlyRevenue).toLocaleString()}`;
+
+            // Activity Feed
+            const feedEl = document.getElementById('activity-feed');
+            feedEl.innerHTML = state.activities.map(a => {
+                const dotColor = a.type === 'checkin' ? 'bg-emerald-500' : a.type === 'member' ? 'bg-indigo-500' : 'bg-amber-500';
+                return `
+                    <div class="flex items-start gap-3">
+                        <span class="w-2.5 h-2.5 rounded-full ${dotColor} mt-1.5 shrink-0"></span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm text-slate-700">${a.text}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">${a.time}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Plan Breakdown
+            const breakdownEl = document.getElementById('plan-breakdown');
+            breakdownEl.innerHTML = state.plans.map(plan => {
+                const count = state.members.filter(m => m.planId === plan.id).length;
+                const pct = total ? Math.round((count / total) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-medium text-slate-700">${plan.name}</span>
+                            <span class="text-slate-500">${count} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMembersTable() {
+            const query = (document.getElementById('member-search')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('member-status-filter')?.value || 'All';
+
+            const filtered = state.members.filter(m => {
+                const planName = getPlanById(m.planId).name.toLowerCase();
+                const matchesQuery = m.name.toLowerCase().includes(query) || m.email.toLowerCase().includes(query) || planName.includes(query);
+                const matchesStatus = statusFilter === 'All' || m.status === statusFilter;
+                return matchesQuery && matchesStatus;
+            });
+
+            const tbody = document.getElementById('members-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-10 text-center text-slate-400 text-sm">No members found matching your filters.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(m => {
+                const plan = getPlanById(m.planId);
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-5 py-3.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                    ${getInitials(m.name)}
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-slate-900">${m.name}</p>
+                                    <p class="text-xs text-slate-500">${m.email}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-3.5 font-medium text-slate-700">${plan.name}</td>
+                        <td class="px-5 py-3.5">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${formatStatusBadge(m.status)}">
+                                ${m.status}
+                            </span>
+                        </td>
+                        <td class="px-5 py-3.5 text-slate-600">${m.joinDate}</td>
+                        <td class="px-5 py-3.5 text-slate-600">${m.expiryDate}</td>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1">
+                            <button onclick="cycleMemberStatus('${m.id}')" title="Cycle status" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                                </svg>
+                            </button>
+                            <button onclick="openMemberModal('${m.id}')" title="Edit member" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/>
+                                </svg>
+                            </button>
+                            <button onclick="deleteMember('${m.id}')" title="Delete member" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderPlans() {
+            const grid = document.getElementById('plans-grid');
+            grid.innerHTML = state.plans.map(plan => {
+                const cycleLabel = plan.cycle === 'year' ? '/yr' : plan.cycle === 'quarter' ? '/qtr' : '/mo';
+                return `
+                    <div class="relative bg-white rounded-2xl border ${plan.popular ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-lg' : 'border-slate-200/80 shadow-sm'} p-6 flex flex-col">
+                        ${plan.popular ? '<span class="absolute -top-3 left-6 px-3 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-sm">Most Popular</span>' : ''}
+                        <div class="flex items-start justify-between">
+                            <h3 class="text-lg font-bold text-slate-900">${plan.name}</h3>
+                            <button onclick="openPlanModal('${plan.id}')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:underline">Edit</button>
+                        </div>
+                        <div class="mt-4 flex items-baseline gap-1">
+                            <span class="text-4xl font-extrabold text-slate-900">$${plan.price}</span>
+                            <span class="text-sm font-medium text-slate-500">${cycleLabel}</span>
+                        </div>
+                        <ul class="mt-6 space-y-3 flex-1">
+                            ${plan.features.map(f => `
+                                <li class="flex items-start gap-2.5 text-sm text-slate-600">
+                                    <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                                    </svg>
+                                    <span>${f}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                        <button onclick="openPlanModal('${plan.id}')" class="mt-6 w-full py-2.5 rounded-xl text-sm font-semibold ${plan.popular ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'} transition-colors">
+                            Configure Plan
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCheckinView() {
+            renderCheckinCandidates();
+            const today = todayISO();
+            const todaysLogs = state.checkins.filter(c => c.date === today);
+            document.getElementById('checkin-count-badge').textContent = `${todaysLogs.length} today`;
+
+            const logEl = document.getElementById('checkin-log');
+            if (todaysLogs.length === 0) {
+                logEl.innerHTML = `<p class="py-10 text-center text-sm text-slate-400">No check-ins recorded yet today.</p>`;
+                return;
+            }
+            logEl.innerHTML = todaysLogs.map(c => `
+                <div class="py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center">
+                            ${getInitials(c.memberName)}
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900">${c.memberName}</p>
+                            <p class="text-xs text-slate-500">Checked in successfully</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">${c.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderCheckinCandidates() {
+            const query = (document.getElementById('checkin-search')?.value || '').toLowerCase();
+            const list = state.members.filter(m => m.name.toLowerCase().includes(query));
+            const container = document.getElementById('checkin-candidates');
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">No matching members.</p>`;
+                return;
+            }
+            container.innerHTML = list.map(m => {
+                const alreadyToday = state.checkins.some(c => c.memberId === m.id && c.date === todayISO());
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/40 transition-colors">
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-slate-900 truncate">${m.name}</p>
+                            <p class="text-xs text-slate-500">${m.status} • ${getPlanById(m.planId).name}</p>
+                        </div>
+                        <button onclick="checkInMember('${m.id}')" ${alreadyToday ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${alreadyToday ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                            ${alreadyToday ? 'Checked In' : 'Check In'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderClasses() {
+            const badgeColors = {
+                Yoga: 'bg-emerald-50 text-emerald-700',
+                HIIT: 'bg-rose-50 text-rose-700',
+                Strength: 'bg-indigo-50 text-indigo-700',
+                Cardio: 'bg-amber-50 text-amber-700'
+            };
+            const grid = document.getElementById('classes-grid');
+            grid.innerHTML = state.classes.map(cl => {
+                const pct = Math.round((cl.enrolled / cl.capacity) * 100);
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColors[cl.type] || 'bg-slate-100 text-slate-700'}">${cl.type}</span>
+                            <span class="text-xs font-semibold text-slate-500">${cl.day}</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">${cl.name}</h3>
+                        <p class="text-xs text-slate-500 mt-1">${cl.time} • ${cl.room}</p>
+                        <div class="flex items-center gap-2 mt-4 text-sm text-slate-700">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                            </svg>
+                            <span>${cl.trainer}</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-medium text-slate-500">Capacity</span>
+                                <span class="font-bold text-slate-700">${cl.enrolled} / ${cl.capacity}</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${pct >= 90 ? 'bg-rose-500' : 'bg-emerald-500'} rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================
+           ACTIONS: MEMBERS
+           ========================================================= */
+        function populatePlanSelect() {
+            const sel = document.getElementById('member-plan');
+            sel.innerHTML = state.plans.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
+
+        function openMemberModal(memberId = null) {
+            populatePlanSelect();
+            const modal = document.getElementById('member-modal');
+            const form = document.getElementById('member-form');
+            form.reset();
+
+            if (memberId) {
+                const m = state.members.find(x => x.id === memberId);
+                if (m) {
+                    document.getElementById('member-modal-title').textContent = 'Edit Member';
+                    document.getElementById('member-id').value = m.id;
+                    document.getElementById('member-name').value = m.name;
+                    document.getElementById('member-email').value = m.email;
+                    document.getElementById('member-plan').value = m.planId;
+                    document.getElementById('member-status').value = m.status;
+                    document.getElementById('member-join').value = m.joinDate;
+                    document.getElementById('member-expiry').value = m.expiryDate;
+                }
+            } else {
+                document.getElementById('member-modal-title').textContent = 'Add New Member';
+                document.getElementById('member-id').value = '';
+                document.getElementById('member-join').value = todayISO();
+                const nextMonth = new Date();
+                nextMonth.setMonth(nextMonth.getMonth() + 1);
+                document.getElementById('member-expiry').value = nextMonth.toISOString().split('T')[0];
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeMemberModal() {
+            const modal = document.getElementById('member-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveMember(e) {
+            e.preventDefault();
+            const id = document.getElementById('member-id').value;
+            const memberObj = {
+                id: id || 'm_' + Date.now(),
+                name: document.getElementById('member-name').value.trim(),
+                email: document.getElementById('member-email').value.trim(),
+                planId: document.getElementById('member-plan').value,
+                status: document.getElementById('member-status').value,
+                joinDate: document.getElementById('member-join').value,
+                expiryDate: document.getElementById('member-expiry').value
+            };
+
+            if (id) {
+                const idx = state.members.findIndex(m => m.id === id);
+                if (idx > -1) state.members[idx] = memberObj;
+                logActivity(`Updated profile for ${memberObj.name}`, 'member');
+                showToast(`Updated ${memberObj.name}`);
+            } else {
+                state.members.unshift(memberObj);
+                logActivity(`Added new member: ${memberObj.name}`, 'member');
+                showToast(`Added ${memberObj.name}`);
+            }
+
+            saveState();
+            closeMemberModal();
+            renderAll();
+        }
+
+        function cycleMemberStatus(id) {
+            const m = state.members.find(x => x.id === id);
+            if (!m) return;
+            const order = ['Active', 'Pending', 'Expired'];
+            m.status = order[(order.indexOf(m.status) + 1) % order.length];
+            logActivity(`${m.name} status changed to ${m.status}`, 'member');
+            saveState();
+            renderAll();
+            showToast(`${m.name} is now ${m.status}`);
+        }
+
+        function deleteMember(id) {
+            const m = state.members.find(x => x.id === id);
+            if (!m) return;
+            state.members = state.members.filter(x => x.id !== id);
+            logActivity(`Removed member: ${m.name}`, 'member');
+            saveState();
+            renderAll();
+            showToast(`Deleted ${m.name}`, 'error');
+        }
+
+        /* =========================================================
+           ACTIONS: PLANS
+           ========================================================= */
+        function openPlanModal(planId = null) {
+            const modal = document.getElementById('plan-modal');
+            document.getElementById('plan-form').reset();
+
+            if (planId) {
+                const p = state.plans.find(x => x.id === planId);
+                if (p) {
+                    document.getElementById('plan-modal-title').textContent = 'Edit Plan';
+                    document.getElementById('plan-id').value = p.id;
+                    document.getElementById('plan-name').value = p.name;
+                    document.getElementById('plan-price').value = p.price;
+                    document.getElementById('plan-cycle').value = p.cycle;
+                    document.getElementById('plan-features').value = p.features.join('\n');
+                    document.getElementById('plan-popular').checked = Boolean(p.popular);
+                }
+            } else {
+                document.getElementById('plan-modal-title').textContent = 'Add Membership Plan';
+                document.getElementById('plan-id').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePlanModal() {
+            const modal = document.getElementById('plan-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function savePlan(e) {
+            e.preventDefault();
+            const id = document.getElementById('plan-id').value;
+            const features = document.getElementById('plan-features').value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const planObj = {
+                id: id || 'plan_' + Date.now(),
+                name: document.getElementById('plan-name').value.trim(),
+                price: parseFloat(document.getElementById('plan-price').value),
+                cycle: document.getElementById('plan-cycle').value,
+                features,
+                popular: document.getElementById('plan-popular').checked
+            };
+
+            if (id) {
+                const idx = state.plans.findIndex(p => p.id === id);
+                if (idx > -1) state.plans[idx] = planObj;
+                logActivity(`Updated plan: ${planObj.name}`, 'plan');
+                showToast(`Updated ${planObj.name}`);
+            } else {
+                state.plans.push(planObj);
+                logActivity(`Created new plan: ${planObj.name}`, 'plan');
+                showToast(`Created ${planObj.name}`);
+            }
+
+            saveState();
+            closePlanModal();
+            renderAll();
+        }
+
+        /* =========================================================
+           ACTIONS: CHECK-IN & RESET
+           ========================================================= */
+        function checkInMember(memberId) {
+            const m = state.members.find(x => x.id === memberId);
+            if (!m) return;
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            state.checkins.unshift({
+                id: 'c_' + Date.now(),
+                memberId: m.id,
+                memberName: m.name,
+                time: now,
+                date: todayISO()
+            });
+            logActivity(`${m.name} checked in at ${now}`, 'checkin');
+            saveState();
+            renderAll();
+            showToast(`${m.name} checked in!`);
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetData() {
+            state = JSON.parse(JSON.stringify(defaultData));
+            saveState();
+            closeResetModal();
+            renderAll();
+            showToast('Demo data restored');
+        }
+
+        /* =========================================================
+           INITIALIZATION
+           ========================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            const dateStr = new Date().toLocaleDateString('en-US', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            document.getElementById('current-date').textContent = dateStr;
+            renderAll();
+        });
+    </script>
+</body>
+</html>
